@@ -145,8 +145,6 @@ FUNC_DECODER(dissector_smtp)
      
       DEBUG_MSG("\tDissector_smtp AUTH LOGIN USER");
       
-      SAFE_CALLOC(user, strlen((const char*)ptr), sizeof(char));
-     
       /* username is encoded in base64 */
       i = base64decode((const char*)ptr, &user);
      
@@ -167,8 +165,6 @@ FUNC_DECODER(dissector_smtp)
       char *pass;
      
       DEBUG_MSG("\tDissector_smtp AUTH LOGIN PASS");
-      
-      SAFE_CALLOC(pass, strlen((const char*)ptr), sizeof(char));
       
       /* password is encoded in base64 */
       base64decode((const char*)ptr, &pass);

@@ -145,6 +145,7 @@ FUNC_DECODER(dissector_nntp)
 
       /* check that the user was sent before the pass */
       if (s->data == NULL) {
+         session_free(s);
          SAFE_FREE(ident);
          return NULL;
       }

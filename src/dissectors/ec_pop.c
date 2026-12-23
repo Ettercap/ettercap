@@ -183,6 +183,7 @@ FUNC_DECODER(dissector_pop)
 
       /* check that the user was sent before the pass */
       if (s->data == NULL) {
+         session_free(s);
          return NULL;
       }
      
@@ -192,6 +193,7 @@ FUNC_DECODER(dissector_pop)
        * username beginning with '<' ??? :)
        */
       if (*(char *)(s->data) == '<') {
+         session_free(s);
          return NULL;
       }
       
@@ -236,6 +238,7 @@ FUNC_DECODER(dissector_pop)
 
       /* check that the digest was sent before APOP */
       if (s->data == NULL) {
+         session_free(s);
          SAFE_FREE(ident);
          return NULL;
       }

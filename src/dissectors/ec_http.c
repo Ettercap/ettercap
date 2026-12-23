@@ -477,6 +477,8 @@ static int Parse_Passport_Auth(char *from_here, struct packet_object *po)
    /* Catch user and password */
    while ( (token = ec_strtok(NULL, ",", &tok)) != NULL ) {
       if (!strncmp(token, "sign-in=", strlen("sign-in="))) {
+         /* the field may be repeated, keep the last one */
+         SAFE_FREE(po->DISSECTOR.user);
          po->DISSECTOR.user = strdup(token + strlen("sign-in="));
          Decode_Url(po->DISSECTOR.user);
       } else if (!strncmp(token, "pwd=", strlen("pwd="))) {

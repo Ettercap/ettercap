@@ -110,6 +110,7 @@ FUNC_DECODER(dissector_telnet)
             s->data = strdup("\xe7\x7e");
             session_put(s);
 
+            SAFE_FREE(ident);
             return NULL;
          }
       }
@@ -119,8 +120,10 @@ FUNC_DECODER(dissector_telnet)
       if (session_get(&s, ident, DISSECT_IDENT_LEN) == E_SUCCESS) {
 
          /* sanity check */
-         if (s->data == NULL)
+         if (s->data == NULL) {
+            SAFE_FREE(ident);
             return NULL;
+         }
          
          /* if the collecting process has to be initiated */
          if (!strcmp(s->data, "\xe7\x7e")) {
@@ -259,6 +262,7 @@ FUNC_DECODER(dissector_telnet)
          s->data = "\xe7\x7e";
          session_put(s);
 
+         SAFE_FREE(ident);
          return NULL;
       }
 

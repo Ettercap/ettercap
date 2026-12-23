@@ -142,10 +142,12 @@ FUNC_DECODER(dissector_postgresql)
                DEBUG_MSG("\tDissector_postgresql RESPONSE type is MD5");
                if(memcmp(ptr + 1, "\x00\x00\x00\x28", 4)) {
                   DEBUG_MSG("\tDissector_postgresql BUG, expected length is 40");
+                  SAFE_FREE(ident);
                   return NULL;
                }
                if (PACKET->DATA.len < 40) {
                   DEBUG_MSG("\tDissector_postgresql BUG, expected length is 40");
+                  SAFE_FREE(ident);
                   return NULL;
                }
                memcpy(conn_status->hash, ptr + 5 + 3, 32);
@@ -160,6 +162,7 @@ FUNC_DECODER(dissector_postgresql)
                length -= 4;
                if (length > 65 || PACKET->DATA.len < length+5) {
                    dissect_wipe_session(PACKET, DISSECT_CODE(dissector_postgresql));
+                   SAFE_FREE(ident);
                    return NULL;
                }
                snprintf((char*)conn_status->password, length+1, "%s", (char*)(ptr + 5));

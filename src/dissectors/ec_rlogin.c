@@ -170,6 +170,7 @@ FUNC_DECODER(dissector_rlogin)
                *ptr = '\0';
             else {
                SAFE_FREE(PACKET->DISSECTOR.user);
+               SAFE_FREE(ident);
                return NULL;
             }
    

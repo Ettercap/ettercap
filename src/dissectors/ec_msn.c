@@ -96,7 +96,6 @@ FUNC_DECODER(dissector_msn)
       
       /* THIRD STEP: the client sends the MD5 password */
          
-         dissect_create_ident(&ident, PACKET, DISSECT_CODE(dissector_msn));
          /* if the session does not exist... */
          if (session_get(&s, ident, DISSECT_IDENT_LEN) == E_SUCCESS) {
          

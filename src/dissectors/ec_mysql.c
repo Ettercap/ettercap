@@ -139,14 +139,14 @@ FUNC_DECODER(dissector_mysql)
              */
             if (end - ptr < 8 + 1 + 2 + 1 + 2 + 13 + 12) {
                SAFE_FREE(ident);
-               SAFE_FREE(s);
+               session_free(s);
                return NULL;
             }
             s->data = malloc(41);
            if (s->data == NULL) { /* oops, couldn't get memory */
                DEBUG_MSG("\tUnable to allocate memory in Dissector...");
                SAFE_FREE(ident);
-               SAFE_FREE(s);
+               session_free(s);
                return NULL;
            }
             memcpy(seed, ptr, 8);

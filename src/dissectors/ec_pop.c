@@ -183,6 +183,7 @@ FUNC_DECODER(dissector_pop)
 
       /* check that the user was sent before the pass */
       if (s->data == NULL) {
+         session_free(s);
          return NULL;
       }
      
@@ -192,6 +193,7 @@ FUNC_DECODER(dissector_pop)
        * username beginning with '<' ??? :)
        */
       if (*(char *)(s->data) == '<') {
+         session_free(s);
          return NULL;
       }
       
@@ -236,6 +238,7 @@ FUNC_DECODER(dissector_pop)
 
       /* check that the digest was sent before APOP */
       if (s->data == NULL) {
+         session_free(s);
          SAFE_FREE(ident);
          return NULL;
       }
@@ -330,8 +333,6 @@ FUNC_DECODER(dissector_pop)
      
       DEBUG_MSG("\tDissector_POP AUTH LOGIN USER");
      
-      SAFE_CALLOC(user, strlen((const char*)ptr), sizeof(char));
-     
       /* username is encoded in base64 */
       i = base64decode((const char*)ptr, &user);
      
@@ -353,8 +354,6 @@ FUNC_DECODER(dissector_pop)
       char *pass;
 
       DEBUG_MSG("\tDissector_POP AUTH LOGIN PASS");
-      
-      SAFE_CALLOC(pass, strlen((const char*)ptr) + 1, sizeof(char));
       
       /* password is encoded in base64 */
       base64decode((const char*)ptr, &pass);
@@ -407,8 +406,6 @@ FUNC_DECODER(dissector_pop)
       char *decode;
      
       DEBUG_MSG("\tDissector_POP AUTH PLAIN USER and PASS");
-     
-      SAFE_CALLOC(decode, strlen((const char*)ptr) + 1, sizeof(char));
      
       /* username is encoded in base64 */
       base64decode((const char*)ptr, &decode);

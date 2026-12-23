@@ -34,6 +34,7 @@ typedef struct {
 /* protos */
 FUNC_DECODER(dissector_mountd);
 void mountd_init(void);
+static void mountd_session_free(void *data, size_t data_len);
 
 /************************************************/
 
@@ -46,6 +47,22 @@ void __init mountd_init(void)
 {
    /* This is inserted into the dissectors' chain by the portmap dissector */
    dissect_add("mountd", APP_LAYER_TCP, 2049, dissector_mountd);
+}
+
+/*
+ * called by session_free() to release the pointers in the session data.
+ * the data itself is freed by session_free()
+ */
+
+static void mountd_session_free(void *data, size_t data_len)
+{
+   mountd_session *pe = (mountd_session *)data;
+
+   /* don't complain about unused var */
+   (void) data_len;
+
+   if (pe)
+      SAFE_FREE(pe->rem_dir);
 }
 
 FUNC_DECODER(dissector_mountd)
@@ -106,6 +123,7 @@ FUNC_DECODER(dissector_mountd)
 	 
       dissect_create_session(&s, PACKET, DISSECT_CODE(dissector_mountd));
       SAFE_CALLOC(s->data, 1, sizeof(mountd_session));
+      s->free = &mountd_session_free;
       pe = (mountd_session *)s->data;
       pe->xid = xid;
       pe->ver = version;
@@ -159,7 +177,6 @@ FUNC_DECODER(dissector_mountd)
    
    DISSECT_MSG("]\n");
 
-   SAFE_FREE(pe->rem_dir);
    dissect_wipe_session(PACKET, DISSECT_CODE(dissector_mountd));
    return NULL;
 }
